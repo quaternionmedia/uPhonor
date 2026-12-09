@@ -1,0 +1,19 @@
+[package]
+name = "uphonor-core"
+description = "uPhonor looper engine: no_std + alloc, deterministic, sample-accurate"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# Store loop audio as i16 instead of f32 (halves pool memory; used on ESP32).
+i16 = []
+
+[dependencies]
+midly = { version = "0.5.3", default-features = false, features = ["alloc"] }
+serde = { version = "1.0.230", default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+assert_no_alloc = "1.1.2"
+proptest = "1.12.0"

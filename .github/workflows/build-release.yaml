@@ -4,38 +4,42 @@ on:
     types: [closed]
 
 jobs:
-  build:
-    name: 📦 Build package
+  release:
+    name: 📦 Create release from milestone
     runs-on: ubuntu-latest
     steps:
-      - name: 📰 Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: quaternionmedia/milestones@v1.0.0
 
-      - name: 📦 Create release from milestone
-        uses: quaternionmedia/milestones@v1.0.0
-
-      - name: 📲 Install dependencies
-        run: sudo apt-get install -y build-essential meson libsndfile-dev libasound2-dev libdbus-1-dev libgtk2.0-dev librubberband-dev libcjson-dev
-
-      - name: 🚰 Install pipewire
-        run: |
-          git clone https://gitlab.freedesktop.org/pipewire/pipewire.git
-          cd pipewire
-          ./autogen.sh --prefix=/usr
-          make
-          sudo make install
-
-      - name: 📦 Setup project
-        run: mkdir build && cd build/ && meson setup
-
-      - name: 🏗️ Build package
-        run: cd build && meson compile
-
-      - name: ❎ Make executable
-        run: chmod +x build/uphonor
-
-      - name: 🕊 Create Release
+  build:
+    name: 🏗️ uphonor-linux-${{ matrix.arch }}
+    needs: release
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            os: ubuntu-latest
+          - arch: aarch64
+            os: ubuntu-24.04-arm
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libpipewire-0.3-dev libasound2-dev libclang-dev
+      - run: cargo build --release -p uphonor
+      - run: cp target/release/uphonor uphonor-linux-${{ matrix.arch }}
+      # Same tag as quaternionmedia/milestones: the first word of the title.
+      - name: 🏷️ Tag name
+        env:
+          MILESTONE: ${{ github.event.milestone.title }}
+        run: echo "TAG_NAME=${MILESTONE%% *}" >> "$GITHUB_ENV"
+      - name: 🕊 Upload to the release
         uses: softprops/action-gh-release@v2
         with:
-          files: build/uphonor
+          tag_name: ${{ env.TAG_NAME }}
+          files: uphonor-linux-${{ matrix.arch }}
           draft: true

@@ -3,3 +3,7 @@ dist/
 .vscode/
 recordings/
 *.qpwgraph
+/target
+*.saving/
+apps/web/app/public/uphonor.wasm
+apps/esp32/target

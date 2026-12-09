@@ -1,0 +1,9 @@
+[package]
+name = "uphonor-control"
+description = "MIDI controller maps (Generic, Launchpad X/MK2/S) for uphonor-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uphonor-core = { path = "../uphonor-core" }
