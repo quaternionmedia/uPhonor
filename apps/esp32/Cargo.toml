@@ -1,0 +1,45 @@
+[package]
+name = "uphonor-esp32"
+description = "uPhonor firmware for the ESP32-S3: I2S codec, DIN + USB + BLE MIDI, SD card sessions"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[[bin]]
+name = "uphonor-esp32"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+uphonor-core = { path = "../../crates/uphonor-core", features = ["i16"] }
+uphonor-control = { path = "../../crates/uphonor-control" }
+# Versions follow esp-generate's template, which is tested together.
+esp-hal = { version = "~1.2.2", features = ["esp32s3", "unstable", "log-04"] }
+esp-rtos = { version = "0.4.0", features = ["esp32s3", "embassy", "esp-alloc", "esp-radio", "log-04"] }
+esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3", "log-04"] }
+# Logs go to UART0: the S3's USB pins are the USB-MIDI device.
+esp-println = { version = "0.18.0", default-features = false, features = ["esp32s3", "log-04", "uart", "critical-section", "colors"] }
+esp-backtrace = { version = "0.20.0", features = ["esp32s3", "panic-handler", "println"] }
+esp-alloc = { version = "0.11.0", features = ["esp32s3"] }
+esp-radio = { version = "1.0.0-beta.1", features = ["esp32s3", "ble", "esp-alloc", "unstable", "log-04"] }
+trouble-host = { version = "0.7.0", features = ["gatt", "derive", "default-packet-pool-mtu-255"] }
+embassy-executor = { version = "0.10.0", features = ["log"] }
+embassy-time = { version = "0.5.0", features = ["log"] }
+embassy-sync = "0.8"
+embassy-futures = "0.1"
+embassy-usb = { version = "0.6", default-features = false }
+embedded-sdmmc = { version = "0.10", default-features = false, features = ["log"] }
+embedded-hal-bus = "0.3"
+static_cell = "2.1.1"
+log = "0.4.27"
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+# Fat LTO or one codegen unit makes LLVM fail with "Cannot select: XtensaISD::PCREL_WRAPPER" on
+# toolchains 1.94.0.0 to 1.98.0.0 (esp-rs/rust#277); thin LTO breaks xtensa-lx-rt's assembly.
+debug = 2
+lto = false
+opt-level = 3

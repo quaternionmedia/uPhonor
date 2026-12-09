@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+members = ["crates/uphonor-core", "crates/uphonor-control", "apps/linux", "apps/web"]
+default-members = ["crates/uphonor-core", "crates/uphonor-control", "apps/linux"]
+exclude = ["apps/esp32"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[profile.release]
+debug = 1

@@ -1,0 +1,6 @@
+# Xtensa needs Espressif's fork of rustc:
+#   espup install --targets esp32s3 --name esp-1.93 --toolchain-version 1.93.0.0
+# Pinned: 1.94.0.0 to 1.98.0.0 fail with "Cannot select: XtensaISD::PCREL_WRAPPER" and 1.98.1.0
+# miscompiles (esp-rs/rust#277, #283). Retry newer releases when those are closed.
+[toolchain]
+channel = "esp"

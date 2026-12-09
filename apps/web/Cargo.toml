@@ -1,0 +1,13 @@
+[package]
+name = "uphonor-web"
+description = "uPhonor WASM build for an AudioWorklet (C-ABI exports, no wasm-bindgen)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+uphonor-core = { path = "../../crates/uphonor-core" }
+uphonor-control = { path = "../../crates/uphonor-control" }

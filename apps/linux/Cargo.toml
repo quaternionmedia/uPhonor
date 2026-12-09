@@ -1,0 +1,16 @@
+[package]
+name = "uphonor"
+description = "uPhonor looper for Linux (JACK, PipeWire, ALSA)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uphonor-core = { path = "../../crates/uphonor-core" }
+uphonor-control = { path = "../../crates/uphonor-control" }
+jack = "0.14"
+rtrb = "0.4.1"
+ctrlc = "3.5.4"
+pipewire = "0.10"
+cpal = "0.18.2"
+midir = "0.11.2"
